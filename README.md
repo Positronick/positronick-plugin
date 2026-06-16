@@ -32,7 +32,21 @@ your sessions.
 plugins/positronick/
   .claude-plugin/plugin.json             # plugin manifest
   .mcp.json                              # positronick mcp serve (stdio)
-  skills/positronick/SKILL.md            # the skill (+ references/AGENT_GUIDE.md)
+  skills/positronick/SKILL.md            # the skill (vendored — see below)
+scripts/sync-skill.sh                    # re-vendor the skill from the CLI repo
+```
+
+## Skill provenance
+
+`plugins/positronick/skills/positronick/SKILL.md` is vendored **verbatim** from the
+canonical, CI-pinned source in
+[`Positronick/cli`](https://github.com/Positronick/cli/blob/main/skills/positronick/SKILL.md).
+That repo is the single source of truth (the skill is pinned to the CLI's Go
+contracts by tests). Do not edit the copy here — re-sync it after the canonical
+skill changes:
+
+```sh
+./scripts/sync-skill.sh   # pulls Positronick/cli@main
 ```
 
 ## Other ecosystems

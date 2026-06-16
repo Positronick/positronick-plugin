@@ -1,104 +1,82 @@
 ---
 name: positronick
 description: >-
-  Discover and install agent capabilities from positronick.com — souls (SOUL.md
-  personality files), harnesses, CLIs, MCP servers, agents, skills, plugins, and
-  loops. Use when the user wants to find, read, or install a soul or any registry
-  listing, or when the `positronick` CLI or its MCP tools are available and a
-  capability should be sourced from the Positronick Hub.
-license: Apache-2.0
-metadata:
-  author: Positronick
-  version: 1.0.0
-  homepage: https://positronick.com
-  source: https://github.com/Positronick/cli
+  Discover and install agent capabilities from the positronick.com registry —
+  souls (SOUL.md personality files), harnesses, CLIs, MCP servers, agents,
+  skills, plugins, and loops. Use when asked to find or install a soul or
+  SOUL.md, browse positronick listings, set up a loop recipe, or whenever the
+  positronick MCP tools or `positronick` CLI are available and the task
+  involves agent tooling discovery.
 ---
 
-# positronick
+# Using positronick
 
-`positronick` is the command-line client for **positronick.com**, the Positronick
-Hub. It discovers agent capabilities: **souls** (installable `SOUL.md` personality
-files) and a registry of official tooling — **harnesses, CLIs, MCP servers,
-agents, skills, plugins, loops**. It is built to be driven by coding agents.
+positronick.com is a registry of agent capabilities. You reach it two ways:
 
-Two ways to use it, both wrapping the same machinery (auth chain, download
-counters, install conventions):
+- **MCP server** (`positronick mcp serve`) — five tools: `soul_search`,
+  `soul_show`, `soul_install`, `listing_search`, `listing_show`.
+- **CLI** (`positronick`, alias `pck`) — same data, plus auth and admin.
+  Run `positronick agent-docs` for its full self-describing manual.
 
-- **CLI** — run `positronick <noun> <verb>`; pass `--json` for stable output.
-- **MCP tools** — when this plugin's MCP server is running, call the
-  `soul_search`, `soul_show`, `soul_install`, `listing_search`, `listing_show`
-  tools directly. See `references/AGENT_GUIDE.md`.
+Prefer the MCP tools when they are connected; fall back to the CLI otherwise.
 
-## The contract (always rely on this)
+## Souls: search → show → install
 
-- Pass **`--json`** to any command for machine-readable JSON on **stdout**.
-  Progress and errors go to **stderr**. Read commands never prompt.
-- **Branch on the exit code**, not on parsing prose:
+Souls are installable SOUL.md personality files for coding agents.
 
-  | Code | Meaning |
-  | ---- | ------- |
-  | 0 | ok |
-  | 1 | error |
-  | 2 | cancelled |
-  | 3 | not found |
-  | 4 | auth required |
+1. `soul_search` — fuzzy-ranked cards (slug, name, tagline, category,
+   frameworks, version, downloads). Filter with `category` / `framework`;
+   default limit 10.
+2. `soul_show` — the full record including the verbatim SOUL.md body. Always
+   read it before installing; search cards are deliberately slim.
+3. `soul_install` — writes the soul where the target harness reads it.
+   - `target` is one of `hermes`, `claude`, `cursor`, `openclaw`; when both
+     `target` and `path` are omitted, it is detected from marker directories
+     (`.hermes`/`.claude`/`.cursor`/`.openclaw` in cwd, then home),
+     defaulting to `hermes`. Cursor is project-local — the soul lands in
+     `./.cursor/rules/soul.mdc`, wrapped in mdc frontmatter — the other
+     targets get `~/.<harness>/SOUL.md` verbatim.
+   - The MCP tool **never overwrites**: an existing file is an error — pass
+     a different `path` or remove the file first, after confirming with the
+     user. (The CLI's `soul install` differs: it prompts before overwriting,
+     or overwrites unasked with `--force`.)
+   - It **counts as a public download** on positronick.com, so don't install
+     speculatively; decide from `soul_show` first.
+   - A relative `path` must resolve inside the user's home directory; pass an
+     absolute path to install elsewhere.
 
-- On failure with `--json`, stderr carries exactly one error-envelope line:
-  `{"error":{"code":"...","message":"...","hint":"..."}}`
-  (codes: `error`, `cancelled`, `not_found`, `auth_required`; `hint` omitted when empty).
+## Registry listings: search → show
 
-## Nouns and verbs
+Everything else is a listing with one of these types: `harness`, `cli`,
+`mcp`, `agent`, `skill`, `plugin`, `loop`.
 
-Every registry noun supports the same four verbs:
+1. `listing_search` — scope with `type`, filter with `category`. Cards carry
+   the official `installCmd` and verified `sourceUrl`.
+2. `listing_show` — the full record plus type-specific data. For loops that
+   means the recipe (goal, check command, exit condition, max iterations) and
+   a ready-to-paste kickoff prompt.
 
-```
-positronick <noun> search <query> [--category C] [--limit N] [--sort relevance|name|downloads|newest]
-positronick <noun> list            [--category C] [--limit N] [--sort ...]
-positronick <noun> show   <slug>   [--json]
-positronick <noun> install <slug>  [--run]      # prints the install command; --run executes via sh -c
-```
+To install a listing, run its official `installCmd` — ask the user before
+executing it, like any shell command from the network. The CLI equivalent is
+`positronick <type> install <slug> --run`. Loops are the exception: they
+install as a prompt, not a file — `positronick loop install <slug>` (no
+`--run`) prints the kickoff prompt to paste into your agent.
 
-Nouns: `soul`, `harness`, `cli`, `mcp`, `agent`, `skill`, `plugin`, `loop`.
+## Driving the CLI
 
-`soul` has extra options: `show --raw` (verbatim `SOUL.md` body), `search --framework F`,
-and `install` targets a harness — e.g. `install <slug> --target claude --link`
-writes `~/.claude/SOUL.md` and appends `@~/.claude/SOUL.md` to `~/.claude/CLAUDE.md`.
+- Pass `--json` to any command for stable machine-readable stdout; progress
+  and errors go to stderr.
+- Exit codes: `0` ok, `1` error, `2` cancelled, `3` not found,
+  `4` auth required. With `--json`, failures emit one error-envelope line on
+  stderr: `{"error":{"code":...,"message":...,"hint":...}}` with codes
+  `error`, `cancelled`, `not_found`, `auth_required`.
+- Prompts and color auto-disable under agents (`CLAUDECODE`, `GEMINI_CLI`,
+  `CURSOR_EDITOR`), CI, or a non-TTY; read commands never prompt.
+- Auth: `POSITRONICK_API_KEY` env > cached login (`positronick login`,
+  device flow) > anonymous. Reads work anonymously.
 
-## Common recipes
+## Recovering from errors
 
-```bash
-# Find and read a soul
-positronick soul search "pragmatic reviewer" --json
-positronick soul show <slug> --raw
-
-# Install a soul into the detected harness (.hermes > .claude > .cursor > .openclaw)
-positronick soul install <slug> --yes
-
-# Browse registry tooling
-positronick mcp search "github" --json
-positronick plugin show <slug> --json
-
-# Install a listing's official command (print, then run)
-positronick cli install <slug>          # prints the command
-positronick cli install <slug> --run    # executes it
-
-# First-run setup for the current harness
-positronick init
-```
-
-## Auth
-
-Most reads are public. For installs/admin or higher rate limits:
-
-- Interactive: `positronick login` (add `--no-browser` over SSH); check with `positronick auth status`.
-- Unattended (CI, agents): set `POSITRONICK_API_KEY` (never cached to disk; takes precedence),
-  or mint one with `positronick auth token create --name ci --expires-days 90`.
-
-## When to reach for the MCP tools vs the CLI
-
-Prefer the **MCP tools** when this plugin's server is connected — they return
-structured results without shelling out. Fall back to the **CLI with `--json`**
-when scripting, when you need a noun the tools don't cover (the tools cover souls
-+ generic listings), or when you need `--run` to execute an install command.
-Full tool contracts and the complete flag reference live in
-`references/AGENT_GUIDE.md`.
+A not-found slug returns a did-you-mean suggestion — retry with the suggested
+slug or browse with the matching search tool. Tool errors never kill the MCP
+session; just correct the call and continue.
