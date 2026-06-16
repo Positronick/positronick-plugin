@@ -1,0 +1,13 @@
+{
+  "name": "positronick",
+  "version": "0.1.0",
+  "description": "Discover and install agent capabilities from positronick.com — souls, harnesses, CLIs, MCP servers, agents, skills, plugins, and loops. Bundles the positronick MCP server (5 tools) and a skill that teaches agents the CLI.",
+  "author": {
+    "name": "Positronick",
+    "email": "nick@positronick.com"
+  },
+  "homepage": "https://positronick.com",
+  "repository": "https://github.com/Positronick/cli",
+  "license": "Apache-2.0",
+  "keywords": ["positronick", "soul", "registry", "mcp", "agents", "skills"]
+}

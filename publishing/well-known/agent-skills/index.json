@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "positronick",
+      "type": "skill-md",
+      "description": "Discover and install agent capabilities from positronick.com — souls and registry listings.",
+      "url": "/.well-known/agent-skills/positronick/SKILL.md",
+      "digest": "sha256:<sha256 of the served SKILL.md bytes>"
+    }
+  ]
+}

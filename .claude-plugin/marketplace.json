@@ -1,0 +1,19 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "positronick",
+  "owner": {
+    "name": "Positronick",
+    "email": "nick@positronick.com"
+  },
+  "metadata": {
+    "description": "Bring the Positronick Hub into your agent: search, read, and install souls and registry listings, with the positronick MCP server wired in.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "positronick",
+      "description": "Discover and install agent capabilities from positronick.com — souls, harnesses, CLIs, MCP servers, agents, skills, plugins, and loops. Bundles the positronick MCP server (5 tools) and a skill that teaches agents the CLI.",
+      "source": "./plugins/positronick"
+    }
+  ]
+}

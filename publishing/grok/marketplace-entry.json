@@ -1,0 +1,14 @@
+{
+  "_comment": "Append this object to the `plugins` array in .grok-plugin/marketplace.json of a fork of github.com/xai-org/plugin-marketplace, then run `python3 scripts/generate-plugin-index.py` and open a PR. Replace <SHA> with a full 40-char lowercase commit SHA of this plugin repo (git ls-remote https://github.com/Positronick/positronick-plugin.git HEAD). VERIFY the plugin-repo layout Grok expects for a remote source (plugin.json + skills/ + .mcp.json discoverable at the cloned path) before submitting.",
+  "name": "positronick",
+  "description": "Discover and install agent capabilities from positronick.com — souls, harnesses, CLIs, MCP servers, agents, skills, plugins, and loops. Bundles the positronick MCP server.",
+  "category": "development",
+  "source": {
+    "source": "url",
+    "url": "https://github.com/Positronick/positronick-plugin.git",
+    "sha": "<SHA>"
+  },
+  "homepage": "https://positronick.com",
+  "keywords": ["positronick", "soul", "registry", "mcp", "agents"],
+  "domains": ["positronick.com"]
+}

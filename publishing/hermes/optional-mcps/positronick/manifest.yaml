@@ -1,0 +1,24 @@
+# Catalog manifest for Nous Research Hermes Agent (optional-mcps/).
+# Submit as a PR to github.com/NousResearch/hermes-agent.
+# VERIFY this schema against the repo's existing optional-mcps/*/manifest.yaml
+# before opening the PR — fields below follow the researched format but were not
+# byte-checked against a live example.
+manifest_version: 1
+name: positronick
+description: Search and install souls and registry listings from the Positronick Hub.
+source: https://github.com/Positronick/cli
+transport:
+  type: stdio
+  command: "positronick"
+  args: ["mcp", "serve"]
+auth:
+  type: none
+tools:
+  default_enabled:
+    - soul_search
+    - soul_show
+    - listing_search
+    - listing_show
+post_install: |
+  Positronick MCP installed. Run `hermes mcp test positronick` to verify,
+  then `/reload-mcp` to load it in the current session.
